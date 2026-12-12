@@ -90,3 +90,24 @@ Augmentation de 33,33% de l'espace par atome dans les tableaux concernés.（3->
 
 Temps force médian sur cinq mesures : -3.62%.
 Temps total médian : -2.44%.
+
+## Optimisation 8 - Calcul des indices (commit: `a5d3469`)
+
+1. Remplacement de `int` par `std::ptrdiff_t` pour `jp0`, `jp1` et `jp`
+2. Conversion avant la multiplication par `PAD`
+
+**Résultats**
+
+|         | Instructions | Vectorisation | Efficacité | Cycles L1 |
+|---------|--------------|---------------|------------|-----------|
+| Optim 7 | `46.50`      | `24%`         | `59%`      | `6.97`    |
+| Optim 8 | `44.50`      | `25%`         | `61%`      | `6.91`    |
+
+Remplacement de `LDR W` par `LDRSW`.
+Disparition de deux instructions `SBFM` par chemin.
+Résultats physiques affichés identiques.
+Légère amélioration des métriques statiques.
+
+Temps boucle LPROF : 1.90 s à 1.95 s.
+Walltime LPROF : 2.48 s à 2.47 s.
+Aucun gain dynamique clair selon LPROF (503 échantillons).
