@@ -2,7 +2,7 @@
 
 Rapport des différentes tentatives d'optimisation du projet `miniMD`.
 
-## Boucle `neighbor.cpp:l170-180`
+## Boucle `neighbor.cpp:l170-180` (commit: `423f47b`)
 
 1. Réécriture de la boucle en évitant les branchements pour permettre au
    compilateur de générer des instructions vecteurisées
@@ -17,7 +17,7 @@ Rapport des différentes tentatives d'optimisation du projet `miniMD`.
 | Baseline | `0%`                    | `19.44`                      |
 | Optimisé | `33.33%`                | `30.56`                      |
 
-## Boucle `force_lj.cpp:l221-242`
+## Boucle `force_lj.cpp:l221-242` (commit: `ec4ce7c`)
 
 1. Extraction du calcul invariant `type_i * ntypes`
    en dehors de la boucle (déjà optimisé par GCC)
@@ -37,7 +37,7 @@ Résultats physiques affichés identiques.
 Aucun gain clair sur les deux mesures par version.
 Les modifications ne sont pas retenues.
 
-## Optimisation 5 - `force_lj.cpp:l218-241`
+## Optimisation 5 - `force_lj.cpp:l218-241` (commit: `2318242`)
 
 1. Précalcul des constantes `c12`, `c6`, `e12` et `e6`
 2. Simplification du calcul de la force et de l'énergie
@@ -54,7 +54,7 @@ Apparition de l'instruction `FNMSUB`.
 Résultats physiques affichés identiques.
 Boucle toujours non vectorisée selon GCC.
 
-## Optimisation 6 - Accumulateurs indépendants
+## Optimisation 6 - Accumulateurs indépendants (commit: `c4a4050`)
 
 1. Deux groupes d'accumulateurs indépendants
 2. Déroulage de la boucle par 2
