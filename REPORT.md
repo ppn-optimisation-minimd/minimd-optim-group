@@ -36,3 +36,38 @@ Rapport des différentes tentatives d'optimisation du projet `miniMD`.
 Résultats physiques affichés identiques.
 Aucun gain clair sur les deux mesures par version.
 Les modifications ne sont pas retenues.
+
+## Optimisation 5 - `force_lj.cpp:l218-241`
+
+1. Précalcul des constantes `c12`, `c6`, `e12` et `e6`
+2. Simplification du calcul de la force et de l'énergie
+
+**Résultats**
+
+|          | Instructions | Vectorisation | Efficacité | Cycles L1 | Temps force |
+|----------|--------------|---------------|------------|-----------|-------------|
+| Baseline | `49.50`      | `23%`         | `59%`      | `7.50`    | `-`         |
+| Optim 5  | `48.00`      | `25%`         | `60%`      | `7.13`    | `-1.27%`    |
+
+Passage de 7 à 5 instructions pour le calcul de la force après la division.
+Apparition de l'instruction `FNMSUB`.
+Résultats physiques affichés identiques.
+Boucle toujours non vectorisée selon GCC.
+
+## Optimisation 6 - Accumulateurs indépendants
+
+1. Deux groupes d'accumulateurs indépendants
+2. Déroulage de la boucle par 2
+
+**Résultats**
+
+|             | Instructions | Vectorisation | Efficacité | Cycles L1 | Temps force |
+|-------------|--------------|---------------|------------|-----------|-------------|
+| Optim 5     | `48.00`      | `25%`         | `60%`      | `7.13`    | `-`         |
+| Optim 5 + 6 | `46.50`      | `24%`         | `59%`      | `6.97`    | `-1.96%`    |
+
+Conservation des instructions `FNMSUB`.
+Registres d'accumulation indépendants.
+Résultats physiques affichés identiques.
+Boucle toujours non vectorisée.
+
