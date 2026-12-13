@@ -168,8 +168,8 @@ void ForceLJ::compute_original(Atom &atom, Neighbor &neighbor, int me)
 //  -MPI only
 //  -use temporary variable for summing up fi
 //  -enables vectorization by:
-//     -getting rid of 2d pointers
-//     -use pragma simd to force vectorization of inner loop
+//  -getting rid of 2d pointers
+//  -use pragma simd to force vectorization of inner loop
 template<int EVFLAG, int GHOST_NEWTON>
 void ForceLJ::compute_halfneigh(Atom &atom, Neighbor &neighbor, int me)
 {
@@ -237,8 +237,34 @@ void ForceLJ::compute_halfneigh(Atom &atom, Neighbor &neighbor, int me)
       const MMD_float delz0 = ztmp - x[jp0 + 2];
       const MMD_float rsq0 = delx0 * delx0 + dely0 * dely0 + delz0 * delz0;
 
-      if(rsq0 < cutforcesq0) {
-        const MMD_float sr2 = 1.0 / rsq0;
+      // Deuxieme voisin
+      const int j1 = neighs[k + 1];
+      // Optim 8 : calcul des indices avec ptrdiff_t
+      const std::ptrdiff_t jp1 = static_cast<std::ptrdiff_t>(j1) * PAD;
+      const MMD_float delx1 = xtmp - x[jp1 + 0];
+      const MMD_float dely1 = ytmp - x[jp1 + 1];
+      const MMD_float delz1 = ztmp - x[jp1 + 2];
+      const MMD_float rsq1 = delx1 * delx1 + dely1 * dely1 + delz1 * delz1;
+      // Optim 9 : regroupement des divisions independantes
+      const bool inside0 = rsq0 < cutforcesq0;
+      const bool inside1 = rsq1 < cutforcesq0;
+
+      MMD_float sr2_0 = 0.0;
+      MMD_float sr2_1 = 0.0;
+
+      if(inside0 && inside1) {
+        sr2_0 = 1.0 / rsq0;
+        sr2_1 = 1.0 / rsq1;
+      } else {
+        if(inside0)
+          sr2_0 = 1.0 / rsq0;
+
+        if(inside1)
+          sr2_1 = 1.0 / rsq1;
+      }
+
+      if(inside0) {
+        const MMD_float sr2 = sr2_0;
         const MMD_float sr4 = sr2 * sr2;
         const MMD_float sr6 = sr4 * sr2;
         const MMD_float sr8 = sr4 * sr4;
@@ -261,17 +287,8 @@ void ForceLJ::compute_halfneigh(Atom &atom, Neighbor &neighbor, int me)
         }
       }
 
-      // Deuxieme voisin
-      const int j1 = neighs[k + 1];
-      // Optim 8 : calcul des indices avec ptrdiff_t
-      const std::ptrdiff_t jp1 = static_cast<std::ptrdiff_t>(j1) * PAD;
-      const MMD_float delx1 = xtmp - x[jp1 + 0];
-      const MMD_float dely1 = ytmp - x[jp1 + 1];
-      const MMD_float delz1 = ztmp - x[jp1 + 2];
-      const MMD_float rsq1 = delx1 * delx1 + dely1 * dely1 + delz1 * delz1;
-
-      if(rsq1 < cutforcesq0) {
-        const MMD_float sr2 = 1.0 / rsq1;
+      if(inside1) {
+        const MMD_float sr2 = sr2_1;
         const MMD_float sr4 = sr2 * sr2;
         const MMD_float sr6 = sr4 * sr2;
         const MMD_float sr8 = sr4 * sr4;
