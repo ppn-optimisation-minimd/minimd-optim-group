@@ -111,3 +111,26 @@ Légère amélioration des métriques statiques.
 Temps boucle LPROF : 1.90 s à 1.95 s.
 Walltime LPROF : 2.48 s à 2.47 s.
 Aucun gain dynamique clair selon LPROF (503 échantillons).
+
+
+## Optimisation 9 - Regroupement des divisions (commit: `08cff11`)
+
+1. Calcul des distances des deux voisins avant les conditions.
+2. Regroupement des divisions pour faciliter la vectorisation automatique.
+
+**Résultats**
+
+| Métrique          | Optim 8 | Optim 9 |
+|-------------------|---------|---------|
+| Chemins           | 4       | 6       |
+| Instructions      | 44.50   | 60.33   |
+| Vectorisation (%) | 25      | 18      |
+| Efficacité (%)    | 61      | 58      |
+| Cycles L1         | 6.91    | 8.58    |
+| Temps boucle (s)  | 1.95    | 2.19    |
+| Walltime (s)      | 2.47    | 2.80    |
+
+Les divisions restent scalaires. Les conditions supplémentaires augmentent le nombre de chemins et d'instructions.
+
+Les résultats physiques restent identiques à la précision affichée. Les résultats CQA et LPROF indiquent une dégradation des performances.
+
