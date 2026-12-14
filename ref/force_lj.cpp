@@ -219,17 +219,20 @@ void ForceLJ::compute_halfneigh(Atom &atom, Neighbor &neighbor, int me)
     MMD_float fiy1 = 0.0;
     MMD_float fiz1 = 0.0;
 
-    int k = 0;
+    // Optim 10 : parcours des voisins par pointeur
+    const int* current = neighs;
+    const int* const end = neighs + numneighs;
+    const int* const end2 = neighs + numneighs - numneighs % 2;
 
 #ifdef USE_SIMD
     #pragma simd reduction (+: fix0,fiy0,fiz0,fix1,fiy1,fiz1)
 #endif
 
     // Traitement de deux voisins par iteration
-    for(; k + 1 < numneighs; k += 2) {
+    for(; current < end2; current += 2) {
 
       //Premier voisin
-      const int j0 = neighs[k];
+      const int j0 = current[0];
       // Optim 8 : calcul des indices avec ptrdiff_t
       const std::ptrdiff_t jp0 = static_cast<std::ptrdiff_t>(j0) * PAD;
       const MMD_float delx0 = xtmp - x[jp0 + 0];
@@ -262,7 +265,7 @@ void ForceLJ::compute_halfneigh(Atom &atom, Neighbor &neighbor, int me)
       }
 
       // Deuxieme voisin
-      const int j1 = neighs[k + 1];
+      const int j1 = current[1];
       // Optim 8 : calcul des indices avec ptrdiff_t
       const std::ptrdiff_t jp1 = static_cast<std::ptrdiff_t>(j1) * PAD;
       const MMD_float delx1 = xtmp - x[jp1 + 0];
@@ -296,8 +299,8 @@ void ForceLJ::compute_halfneigh(Atom &atom, Neighbor &neighbor, int me)
     }
 
     // Dernier voisin si le nombre de voisins est impair
-    for(; k < numneighs; k++) {
-      const int j = neighs[k];
+    for(; current < end; current++) {
+      const int j = *current;
       // Optim 8 : calcul des indices avec ptrdiff_t
       const std::ptrdiff_t jp = static_cast<std::ptrdiff_t>(j) * PAD;
       const MMD_float delx = xtmp - x[jp + 0];
