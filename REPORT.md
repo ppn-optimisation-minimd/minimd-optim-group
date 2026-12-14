@@ -111,3 +111,37 @@ Légère amélioration des métriques statiques.
 Temps boucle LPROF : 1.90 s à 1.95 s.
 Walltime LPROF : 2.48 s à 2.47 s.
 Aucun gain dynamique clair selon LPROF (503 échantillons).
+
+
+## Optim 10 : parcours des voisins par pointeur
+
+Cette optimisation part de la version Optim 8, sans Optim 9.
+
+**Modifications**
+
+- Remplacement du parcours par indice par un parcours par pointeur.
+- Conservation du déroulage par 2 et du traitement du dernier voisin.
+- Aucun changement dans le calcul des forces.
+
+**Résultats**
+
+| Indicateur        | Optim 8 | Optim 10 | Variation |
+|-------------------|--------:|---------:|----------:|
+| Walltime (s)      |    2.47 |     2.44 |    -1.21% |
+| Boucle chaude (s) |    1.95 |     1.83 |    -6.15% |
+| Instructions     |   44.50 |    44.50 |        0% |
+| Cycles L1         |    6.91 |     6.91 |        0% |
+| Vectorisation     |     25% |      25% |      0 pp |
+| Efficacité        |     61% |      61% |      0 pp |
+
+**Observations**
+
+- Le compilateur utilisait déjà un parcours par adresse dans Optim 8.
+- Les différences en assembleur concernent surtout les registres
+  et la condition de boucle.
+- Les résultats physiques affichés restent identiques.
+- Le temps de la boucle chaude diminue, mais les indicateurs CQA
+  restent inchangés.
+Aucun gain stable n'est démontré. Cette optimisation n'est donc
+pas retenue dans la version finale.
+
